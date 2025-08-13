@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天室登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            background: #4a6cfa;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+        }
+
+        .login-header p {
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            color: #64748b;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #4a6cfa;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            font-size: 0.9rem;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+        }
+
+        .remember input {
+            margin-right: 8px;
+        }
+
+        .forgot-password {
+            color: #4a6cfa;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .forgot-password:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn.login {
+            background: #4a6cfa;
+            color: white;
+        }
+
+        .btn.login:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn.register {
+            background: transparent;
+            color: #4a6cfa;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn.register:hover {
+            background: #f1f5f9;
+            border-color: #94a3b8;
+        }
+
+        .social-login {
+            margin-top: 25px;
+            text-align: center;
+            position: relative;
+        }
+
+        .social-login p {
+            margin-bottom: 15px;
+            color: #64748b;
+            position: relative;
+        }
+
+        .social-login p::before,
+        .social-login p::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            width: 30%;
+            height: 1px;
+            background: #e2e8f0;
+        }
+
+        .social-login p::before {
+            left: 0;
+        }
+
+        .social-login p::after {
+            right: 0;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f1f5f9;
+            color: #334155;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .social-icon:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .social-icon.google {
+            background: #f1f5f9;
+            color: #db4437;
+        }
+
+        .social-icon.facebook {
+            background: #f1f5f9;
+            color: #4267B2;
+        }
+
+        .social-icon.twitter {
+            background: #f1f5f9;
+            color: #1DA1F2;
+        }
+
+        .signup-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .signup-link a {
+            color: #4a6cfa;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 5px;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                max-width: 100%;
+            }
+
+            .login-form {
+                padding: 25px 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <h1>欢迎来到聊天室</h1>
+            <p>登录开始与朋友聊天</p>
+        </div>
+
+        <div class="login-form">
+            <div class="input-group">
+                <label for="id">账号</label>
+                <div class="input-icon">👤</div>
+                <input type="text" id="id" placeholder="请输入账号">
+            </div>
+
+            <div class="input-group">
+                <label for="password">密码</label>
+                <div class="input-icon">🔒</div>
+                <input type="password" id="password" placeholder="请输入密码">
+            </div>
+
+            <!-- <div class="remember-forgot">
+                <div class="remember">
+                    <input type="checkbox" id="remember">
+                    <label for="remember">记住我</label>
+                </div>
+                <a href="#" class="forgot-password">忘记密码?</a>
+            </div> -->
+
+            <div class="btn-group">
+                <button class="btn login" onclick="login()">
+                    <span>登录</span>
+                </button>
+                <button class="btn register" onclick="register()">
+                    <span>注册新账号</span>
+                </button>
+            </div>
+
+            <!-- <div class="social-login">
+                <p>其他登录方式</p>
+                <div class="social-icons">
+                    <div class="social-icon google" title="Google登录">G</div>
+                    <div class="social-icon facebook" title="Facebook登录">f</div>
+                    <div class="social-icon twitter" title="Twitter登录">𝕏</div>
+                </div>
+            </div> -->
+
+            <div class="signup-link">
+                还没有账号? <a href="#" onclick="register()">立即注册</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 登录按钮点击事件
+        async function login() {
+            const id = document.getElementById('id').value;
+            const password = document.getElementById('password').value;
+            const msgid = 1; //登录消息
+            // 基础验证
+            if (!id) {
+                alert('请输入账号');
+                return;
+            }
+            if (!password) {
+                alert('请输入密码');
+                return;
+            }
+
+            try {
+                // 发送登录请求到服务器
+                const response = await fetch('http://localhost:8000/login.html', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'  // 声明JSON格式
+                    },
+                    body: JSON.stringify({ id: parseInt(id), password: password, msgid: msgid })  // 序列化数据
+                });
+
+                //处理响应状态
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || '登录失败，请重试');
+                }
+
+                // 解析响应数据
+                const data = await response.json();
+                console.log('登录成功', data);
+
+                // // 保存token到本地存储
+                localStorage.setItem('authToken', data.token);
+
+                // 🔑 封装`id`与`name`的对应关系（键值对对象）
+                const userInfo = {
+                    id: parseInt(data.id), // 后端返回的用户id（数字类型）
+                    name: data.name // 后端返回的用户名（字符串类型）
+                };
+
+                // 🔑 存储到`localStorage`（需转为字符串，因为`localStorage`仅存字符串）
+                localStorage.setItem('userInfo', JSON.stringify(userInfo));
+                // 跳转到聊天主页面 
+                window.location.href = `chatmain.html?id=${id}`;
+
+            } catch (error) {
+                console.error('登录错误:', error);
+                alert(error.message || '网络请求异常，请检查连接');
+            }
+        }
+
+        // 注册按钮点击事件
+        function register() {
+            // 跳转到注册页面
+            window.location.href = 'register.html';
+        }
+
+        // 回车键登录
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    </script>
+</body>
+
+</html>

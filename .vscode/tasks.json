@@ -1,0 +1,57 @@
+{
+    "tasks": [
+        {
+            "type": "cppbuild",
+            "label": "C/C++: g++ 生成活动文件",
+            "command": "/usr/bin/g++",
+            "args": [
+                "-std=c++11",
+                "-fdiagnostics-color=always",
+                "-g",
+                "-Wall",                                // 添加警告选项
+                "-Wextra",                              // 额外警告
+                "-I${workspaceFolder}/include",         // 项目包含目录
+                "-I${workspaceFolder}/include/server",  // 服务器头文件目录
+                "-I${workspaceFolder}/include/server/redis", // Redis头文件目录
+                "-I${workspaceFolder}",                 // 工作区根目录
+                "-I/usr/local/include",                 // 系统库包含路径
+                "-I/usr/include",                       // 标准系统包含路径
+                "-L/usr/local/lib",                     // 库文件路径
+                "-L/usr/lib",                           // 标准库路径
+                "${file}",
+                "-o",
+                "${fileDirname}/${fileBasenameNoExtension}",
+                // 如果使用了特定的库，在此添加链接参数
+                // "-lhiredis",                         // Redis C客户端库
+                // "-lboost_system",                    // Boost系统库
+                // "-lpthread"                          // 线程库
+            ],
+            "options": {
+                "cwd": "${fileDirname}"
+            },
+            "problemMatcher": [
+                "$gcc"
+            ],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "detail": "优化的C++编译配置，包含完整的头文件和库路径"
+        },
+        {
+            "type": "shell",
+            "label": "查找 redis.hpp 文件",
+            "command": "find",
+            "args": [
+                "${workspaceFolder}",
+                "-name",
+                "redis.hpp",
+                "-type",
+                "f"
+            ],
+            "group": "test",
+            "detail": "查找项目中的 redis.hpp 文件位置"
+        }
+    ],
+    "version": "2.0.0"
+}

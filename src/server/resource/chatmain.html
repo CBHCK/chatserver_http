@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天室</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 800px;
+            height: 90vh;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background-color: #4a6cfa;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .chat-header h1 {
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+
+        .chat-main {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .user-list {
+            width: 200px;
+            background-color: #f1f5f9;
+            padding: 15px;
+            overflow-y: auto;
+            border-right: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .user-list h2 {
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            color: #334155;
+        }
+
+        /* 添加好友按钮样式 */
+        .add-friend-btn {
+            width: 100%;
+            padding: 8px 12px;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #4a6cfa, #3b82f6);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .add-friend-btn:hover {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(74, 108, 250, 0.3);
+        }
+
+        .add-friend-btn:active {
+            transform: translateY(0);
+        }
+
+        /* 添加好友模态框样式 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.show .modal {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #334155;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #64748b;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .modal-close:hover {
+            background: #f1f5f9;
+            color: #334155;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .friend-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .friend-checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .friend-checkbox-item:hover {
+            background-color: #e3f2fd;
+        }
+
+        .friend-checkbox-item.selected {
+            background-color: #e3f2fd;
+            border-color: #4a6cfa;
+        }
+
+        .friend-checkbox {
+            margin-right: 10px;
+            transform: scale(1.1);
+        }
+
+        .friend-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            color: white;
+            font-weight: bold;
+        }
+
+        .friend-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .friend-name {
+            font-weight: 500;
+        }
+
+        .friend-status-text {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e5e7eb;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #4a6cfa;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-cancel {
+            background: #f1f5f9;
+            color: #64748b;
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-primary {
+            background: #4a6cfa;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #3b82f6;
+        }
+
+        .btn-primary:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        /* 未读消息红点样式 - 修改为1秒间隔闪烁 */
+        .unread-indicator {
+            position: absolute;
+            top: 5px;
+            right: 8px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            min-width: 16px;
+            height: 16px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 4px;
+            animation: blink 2s infinite;
+            z-index: 10;
+        }
+
+        /* 方法2：完全消失再出现 */
+        @keyframes blink {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .user {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s, border-left 0.3s;
+            position: relative;
+            /* 为红点定位 */
+        }
+
+        .user:hover {
+            background-color: #e3f2fd;
+        }
+
+        .user.selected {
+            background-color: #e3f2fd;
+            border-left: 3px solid #4a6cfa;
+            cursor: default;
+        }
+
+        .user-status {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+
+        .user-status.online {
+            background-color: #10b981;
+        }
+
+        .user-status.offline {
+            background-color: #94a3b8;
+        }
+
+        .user-name {
+            font-size: 0.95rem;
+            flex: 1;
+        }
+
+        .current-user-item {
+            margin-top: 15px;
+            background-color: #e3f2fd !important;
+            cursor: default;
+        }
+
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 15px 20px 15px 15px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            background-color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+            transition: background 0.3s;
+        }
+
+        .messages::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .message {
+            max-width: 80%;
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 10px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .received {
+            background-color: #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+        }
+
+        .sent {
+            background-color: #dbeafe;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .sender {
+            font-weight: 600;
+        }
+
+        .time {
+            color: #64748b;
+            margin-left: 10px;
+        }
+
+        .input-area {
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+            flex-shrink: 0;
+            align-items: flex-end;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #cbd5e1;
+            border-radius: 20px;
+            resize: none;
+            font-size: 1rem;
+            outline: none;
+            max-height: 120px;
+            min-height: 40px;
+            line-height: 1.4;
+        }
+
+        .message-input:focus {
+            border-color: #4a6cfa;
+        }
+
+        .send-button {
+            width: 80px;
+            height: 40px;
+            border: none;
+            background-color: #4a6cfa;
+            color: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover:not(:disabled) {
+            background-color: #3b82f6;
+        }
+
+        .message-input:disabled {
+            background-color: #f1f5f9;
+            cursor: not-allowed;
+        }
+
+        .send-button:disabled {
+            background-color: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-3px);
+        }
+
+        .loading {
+            font-size: 0.9rem;
+            color: #64748b;
+            padding: 10px 0;
+        }
+
+        .loading.error {
+            color: #ef4444;
+        }
+
+        /* 新消息提示 */
+        .new-message-indicator {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .chat-container {
+                height: 95vh;
+                margin: 10px;
+            }
+
+            .user-list {
+                width: 150px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        /* 扩大聊天容器宽度 */
+        .chat-container {
+            max-width: 1200px;
+            /* 原来是800px，改为1200px */
+        }
+
+        /* 扩大侧边栏宽度 */
+        .user-list {
+            width: 400px;
+            /* 原来是200px，改为400px */
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 标签切换容器 */
+        .tab-container {
+            display: flex;
+            background-color: #e2e8f0;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 10px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #64748b;
+            transition: all 0.3s;
+        }
+
+        .tab-button.active {
+            background-color: #4a6cfa;
+            color: white;
+        }
+
+        .tab-button:hover:not(.active) {
+            background-color: #cbd5e1;
+        }
+
+        /* 内容容器 */
+        .content-container {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* 群组项样式 */
+        .group {
+            padding: 8px 12px;
+            margin-bottom: 5px;
+            background-color: white;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.3s, border-left 0.3s;
+            position: relative;
+        }
+
+        .group:hover {
+            background-color: #e3f2fd;
+        }
+
+        .group.selected {
+            background-color: #e3f2fd;
+            border-left: 3px solid #10b981;
+            cursor: default;
+        }
+
+        .group-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background-color: #10b981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .group-info {
+            flex: 1;
+        }
+
+        .group-name {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .group-members {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <button class="back-btn" onclick="goLogin()">←</button>
+            <h1>聊天室</h1>
+            <div class="header-actions" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%);">
+                <span id="current-user" style="color: white; margin-right: 15px; font-size: 0.9rem;">用户：<span
+                        id="username-display">未登录</span></span>
+                <button class="logout-btn" onclick="logout()"
+                    style="background: rgba(255,255,255,0.2); border: none; color: white; padding: 5px 12px; border-radius: 4px; cursor: pointer; font-size: 0.9rem;">退出登录</button>
+            </div>
+        </div>
+
+        <div class="chat-main">
+            <div class="user-list">
+                <button class="add-friend-btn" onclick="showAddFriendModal()">
+                    <span>+</span>
+                    <span>添加好友</span>
+                </button>
+                <button class="add-friend-btn" onclick="showCreateGroupModal()"
+                    style="background: linear-gradient(135deg, #10b981, #059669); margin-bottom: 10px;">
+                    <span>👥</span>
+                    <span>创建群组</span>
+                </button>
+
+                <!-- 标签切换 -->
+                <div class="tab-container">
+                    <button class="tab-button active" onclick="switchTab('friends')">好友</button>
+                    <button class="tab-button" onclick="switchTab('groups')">群组</button>
+                </div>
+
+                <!-- 内容容器 -->
+                <div class="content-container">
+                    <!-- 好友列表内容 -->
+                    <div id="friends-tab" class="tab-content active">
+                        <h2 id="friends-title">好友列表 (加载中...)</h2>
+                        <div id="friend-list-container" class="friend-list-container">
+                            <div class="loading">加载中...</div>
+                        </div>
+                    </div>
+
+                    <!-- 群组列表内容 -->
+                    <div id="groups-tab" class="tab-content">
+                        <h2 id="groups-title">群组列表 (加载中...)</h2>
+                        <div id="group-list-container" class="group-list-container">
+                            <div class="loading">加载中...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="user current-user-item">
+                    <div class="user-status online"></div>
+                    <div class="user-name" id="current-user-name">加载中...</div>
+                </div>
+            </div>
+
+            <div class="chat-area">
+                <div class="messages" id="chat-messages">
+                    <div class="message received">
+                        <div class="message-info">
+                            <div class="sender">Piggy</div>
+                            <div class="time" id="current-time">10:30</div>
+                        </div>
+                        <div class="content">Piggy的聊天室，点击好友发送消息</div>
+                    </div>
+                </div>
+
+                <div class="input-area">
+                    <textarea class="message-input" id="message-input" placeholder="请点击好友发送消息" disabled
+                        rows="1"></textarea>
+                    <button class="send-button" id="send-btn" disabled>发送</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 添加好友模态框 -->
+    <div class="modal-overlay" id="addFriendModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">添加好友</h3>
+                <button class="modal-close" onclick="hideAddFriendModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="addFriendForm">
+                    <div class="form-group">
+                        <label class="form-label" for="friendInput">请输入好友ID：</label>
+                        <input type="text" class="form-input" id="friendInput" placeholder="输入用户ID" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="friendMessage">添加好友消息（可选）：</label>
+                        <input type="text" class="form-input" id="friendMessage" placeholder="请求添加为好友" maxlength="100">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" onclick="hideAddFriendModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="addFriend()" id="addFriendBtn">发送请求</button>
+            </div>
+        </div>
+    </div>
+    <!-- 创建群组模态框 -->
+    <div class="modal-overlay" id="createGroupModal">
+        <div class="modal" style="max-width: 500px;">
+            <div class="modal-header">
+                <h3 class="modal-title">创建群组</h3>
+                <button class="modal-close" onclick="hideCreateGroupModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="createGroupForm">
+                    <div class="form-group">
+                        <label class="form-label" for="groupName">群组名称：</label>
+                        <input type="text" class="form-input" id="groupName" placeholder="请输入群组名称" required
+                            maxlength="20">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="groupDescription">群组描述（可选）：</label>
+                        <textarea class="form-input" id="groupDescription" placeholder="描述群组用途..." maxlength="100"
+                            style="min-height: 60px; resize: vertical;"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">选择群成员：</label>
+                        <div id="friendSelection" class="friend-selection"
+                            style="max-height: 200px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 6px; padding: 10px; background: #f9fafb;">
+                            <!-- 好友选择列表将在这里动态生成 -->
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-cancel" onclick="hideCreateGroupModal()">取消</button>
+                <button type="button" class="btn btn-primary" onclick="createGroup()" id="createGroupBtn">创建群组</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 全局变量
+        let currentUser = null;
+        let currentSelectedFriend = null;
+        let messagePollingInterval = null; // 消息轮询定时器
+        let lastMessageTime = null; // 记录最后一条消息的时间，用于优化轮询
+        let unreadMessages = new Map(); // 存储每个好友的未读消息数量
+
+        // 在现有变量后添加
+        let currentSelectedGroup = null;
+        let groupUnreadMessages = new Map(); // 存储每个群组的未读消息数量
+        let currentUserGroupIds = []; // 存储当前用户加入或创建的群组ID列表
+        let currentActiveTab = 'friends'; // 当前激活的标签
+        const timeElement = document.getElementById('current-time');
+
+        // 格式化时间为 "HH:MM:SS"
+        function formatTime(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${hours}:${minutes}:${seconds}`;
+        }
+
+        // 格式化日期时间为 "YYYY-MM-DD HH:MM:SS"
+        function formatDateTime(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        }
+
+        // 实时更新时间
+        timeElement.textContent = formatTime(new Date());
+        setInterval(() => {
+            timeElement.textContent = formatTime(new Date());
+        }, 1000);
+
+        // 页面加载完成后执行一次
+        document.addEventListener('DOMContentLoaded', async () => {
+            await checkLoginStatus();
+            initFriendList();
+            initGroupList();
+            initMessageSend();
+            updateInputState();
+            initTextareaAutoResize();
+            initAddFriendModal();
+            /*
+            点击"创建群组"按钮打开模态框
+            输入群组名称和描述
+            勾选要邀请的好友
+            点击"创建群组"发送请求到后端
+            */
+            initCreateGroupModal();
+            //checkAllFriendsMessages();
+        });
+        // 在页面加载完成后添加全局点击监听
+        //全局事件监听 点击空白区域可以清楚好友和群组聊天的焦点
+        document.addEventListener('click', function (e) {
+            const messages = document.querySelector('.messages');  // 只针对消息显示区域
+            const userList = document.querySelector('.user-list');
+
+            if (messages && messages.contains(e.target) && !userList.contains(e.target)) {
+                clearAllSelections();
+            }
+        });
+        /**
+ * 清除所有选中状态
+ */
+        function clearAllSelections() {
+            // 清除好友选中状态
+            document.querySelectorAll('.user').forEach(item => item.classList.remove('selected'));
+            currentSelectedFriend = null;
+
+            // 清除群组选中状态  
+            document.querySelectorAll('.group').forEach(item => item.classList.remove('selected'));
+            currentSelectedGroup = null;
+
+            // 停止消息轮询
+            //stopMessagePolling();
+
+            // 更新输入框状态为禁用
+            updateInputState();
+
+            // 清空聊天区域（可选）
+            //         const chatMessages = document.getElementById('chat-messages');
+            //         chatMessages.innerHTML = `
+            //     <div class="message received">
+            //         <div class="message-info">
+            //             <div class="sender">Piggy</div>
+            //             <div class="time" id="current-time">10:30</div>
+            //         </div>
+            //         <div class="content">Piggy的聊天室，点击好友发送消息</div>
+            //     </div>
+            // `;
+        }
+
+        function initGroupList() {
+            getGroupList();
+            setInterval(getGroupList, 3000);
+
+            // 检查群组未读消息
+            checkAllGroupsMessages();
+            setInterval(checkAllGroupsMessages, 3000);
+        }
+        /**
+         * 初始化添加好友模态框
+         */
+        function initAddFriendModal() {
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    hideAddFriendModal();
+                }
+            });
+
+            // 点击模态框外部关闭
+            document.getElementById('addFriendModal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    hideAddFriendModal();
+                }
+            });
+
+            // 表单提交事件
+            document.getElementById('addFriendForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                addFriend();
+            });
+
+            // 输入框回车提交
+            document.getElementById('friendInput').addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    addFriend();
+                }
+            });
+        }
+
+        /**
+         * 显示添加好友模态框
+         */
+        function showAddFriendModal() {
+            const modal = document.getElementById('addFriendModal');
+            modal.classList.add('show');
+
+            // 聚焦到输入框
+            setTimeout(() => {
+                document.getElementById('friendInput').focus();
+            }, 100);
+
+            // 清空之前的输入
+            document.getElementById('friendInput').value = '';
+            document.getElementById('friendMessage').value = '请求添加为好友';
+        }
+
+        /**
+         * 隐藏添加好友模态框
+         */
+        function hideAddFriendModal() {
+            const modal = document.getElementById('addFriendModal');
+            modal.classList.remove('show');
+        }
+
+        /**
+         * 添加好友
+         */
+        async function addFriend() {
+            const friendInput = document.getElementById('friendInput').value.trim();
+            const friendMessage = document.getElementById('friendMessage').value.trim();
+            const addFriendBtn = document.getElementById('addFriendBtn');
+
+            if (!friendInput) {
+                alert('请输入好友ID');
+                return;
+            }
+
+            if (!currentUser) {
+                alert('用户信息异常，请重新登录');
+                return;
+            }
+
+            // 防止重复提交
+            addFriendBtn.disabled = true;
+            addFriendBtn.textContent = '发送中...';
+
+            try {
+                const requestData = {
+                    id: currentUser.id,
+                    friendid: parseInt(friendInput), // 可以是用户名或ID
+                    msgid: 7, // 添加好友请求的消息ID
+                };
+
+                console.log('发送添加好友请求：', requestData);
+
+                const response = await fetch('http://localhost:8000/api/addfriend', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                console.log('添加好友请求返回状态：', response.status);
+
+                if (response.status >= 200 && response.status < 300) {
+                    // 尝试解析响应
+                    let responseData = null;
+                    try {
+                        const responseText = await response.text();
+                        if (responseText) {
+                            responseData = JSON.parse(responseText);
+                        }
+                        console.log('添加好友响应数据：', responseData);
+                    } catch (e) {
+                        console.log('响应体解析失败或为空');
+                    }
+
+                    // 根据响应内容显示不同消息
+                    if (responseData && responseData.code !== undefined) {
+                        if (responseData.code === 200) {
+                            alert('好友请求发送成功！');
+                            hideAddFriendModal();
+                            // 刷新好友列表
+                            getFriendList();
+                        } else {
+                            alert(responseData.message || '添加好友失败');
+                        }
+                    } else {
+                        alert('好友请求已发送！');
+                        hideAddFriendModal();
+                        // 刷新好友列表
+                        getFriendList();
+                    }
+
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+            } catch (error) {
+                console.error('添加好友失败：', error);
+
+                if (error.message.includes('fetch')) {
+                    alert('网络连接失败，请检查网络');
+                } else if (error.message.includes('404')) {
+                    alert('用户不存在或服务接口未找到');
+                } else if (error.message.includes('400')) {
+                    alert('请求参数错误，请检查输入');
+                } else {
+                    alert(`添加好友失败：${error.message}`);
+                }
+            } finally {
+                // 恢复按钮状态
+                addFriendBtn.disabled = false;
+                addFriendBtn.textContent = '发送请求';
+            }
+        }
+
+        /**
+         * 启动消息轮询 - 根据当前选中好友的在线状态决定轮询策略
+         */
+        function startMessagePolling() {
+            // 先停止现有的轮询
+            stopMessagePolling();
+
+            if (!currentSelectedFriend) return;
+
+            // 立即检查一次消息
+            checkNewMessages();
+
+            // 根据好友在线状态决定轮询策略
+            if (currentSelectedFriend.online) {
+                // 好友在线 - 持续轮询
+                messagePollingInterval = setInterval(() => {
+                    checkNewMessages();
+                }, 3000);
+                console.log(`开始轮询 ${currentSelectedFriend.name} 的消息（在线状态）`);
+            } else {
+                // 好友离线 - 只请求一次
+                console.log(`好友 ${currentSelectedFriend.name} 离线，只获取一次消息`);
+            }
+        }
+
+        /**
+         * 检查所有好友的未读消息，展示红点
+         */
+        async function checkAllFriendsMessages() {
+            if (!currentUser) return;
+            try {
+
+                const response = await fetch('http://localhost:8000/api/getmessagestatus', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        toid: currentUser.id,
+                        msgid: 11 // 获取未读消息个数
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误：${response.status}`);
+                }
+                const data = await response.json();
+                console.log('获取到的消息数据:', data); // 调试日志
+                if (data.data && Array.isArray(data.data)) {
+                    console.log('开始更新未读消息计数:', data.data);
+                    updateUnreadCounts(data.data);
+
+                    // // 如果有选中的好友，渲染相关消息
+                    // if (currentSelectedFriend) {
+                    //     const friendMessages = data.data.filter(msg =>
+                    //         msg.fromid === currentSelectedFriend.id ||
+                    //         (msg.fromid === currentUser.id && msg.toid === currentSelectedFriend.id)
+                    //     );
+                    //     if (friendMessages.length > 0) {
+                    //         renderNewMessages(friendMessages);
+                    //     }
+                    // }
+                }
+            } catch (error) {
+                console.error('获取消息失败:', error);
+            }
+        }
+
+        /**
+         * 更新未读消息数量
+         */
+        function updateUnreadCounts(messages) {
+            console.log('处理消息:', messages);
+            console.log('当前用户ID:', currentUser.id);
+            // 清空当前未读计数
+            const newUnreadCounts = new Map();
+
+            // 统计每个好友的未读消息
+            messages.forEach(msg => {
+                // 只统计别人发给我的消息
+                if (msg.fromid !== currentUser.id) {
+                    const friendId = msg.fromid;
+                    const count = newUnreadCounts.get(friendId) || 0;
+                    console.log('friendId:', friendId);
+                    newUnreadCounts.set(friendId, count + 1);
+                }
+            });
+
+            // 更新全局未读消息计数
+            unreadMessages = newUnreadCounts;
+
+            // 更新好友列表显示
+            updateFriendListUnreadIndicators();
+        }
+
+        /**
+         * 更新好友列表的未读消息指示器
+         */
+        function updateFriendListUnreadIndicators() {
+            const friendElements = document.querySelectorAll('.user[data-friend-id]');
+
+            friendElements.forEach(element => {
+                const friendId = parseInt(element.dataset.friendId);
+                const unreadCount = unreadMessages.get(friendId) || 0;
+                console.log(friendId, ':', unreadCount);
+                // 移除现有的未读指示器
+                const existingIndicator = element.querySelector('.unread-indicator');
+                if (existingIndicator) {
+                    existingIndicator.remove();
+                }
+
+                // 如果有未读消息，添加红点
+                if (unreadCount > 0) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'unread-indicator';
+                    indicator.textContent = unreadCount > 99 ? '99+' : unreadCount.toString();
+                    element.appendChild(indicator);
+                }
+            });
+        }
+
+        /**
+         * 清除指定好友的未读消息计数
+         */
+        function clearUnreadCount(friendId) {
+            unreadMessages.delete(friendId);
+            updateFriendListUnreadIndicators();
+        }
+
+        /**
+         * 停止消息轮询
+         */
+        function stopMessagePolling() {
+            if (messagePollingInterval) {
+                clearInterval(messagePollingInterval);
+                messagePollingInterval = null;
+            }
+        }
+
+        /**
+         * 检查新消息
+         */
+        async function checkNewMessages() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch('http://localhost:8000/api/getmessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        fromid: currentSelectedFriend.id,
+                        toid: currentUser.id,
+                        msgid: 12 // 获取选中好友的消息处理句柄
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误：${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.data && data.data.length > 0) {
+                    renderNewMessages(data.data);
+                }
+            } catch (error) {
+                console.error('获取消息失败:', error);
+            }
+        }
+
+        /**
+         * 渲染新消息
+         */
+        function renderNewMessages(messages) {
+            const chatMessages = document.getElementById('chat-messages');
+            let hasNewMessages = false;
+
+            messages.forEach(msg => {
+
+                hasNewMessages = true;
+
+                // 确定消息是发送还是接收
+                const isSent = msg.fromid === currentUser.id;
+                const messageClass = isSent ? 'sent' : 'received';
+
+                // 格式化时间
+                const messageTime = new Date(msg.time);
+                const timeStr = formatTime(messageTime);
+
+                // 获取发送者名称
+                let senderName = '';
+                if (isSent) {
+                    senderName = '我';
+                    if (currentSelectedFriend) {
+                        senderName += ` → ${currentSelectedFriend.name}`;
+                    }
+                } else {
+                    // 从好友列表中查找发送者名称
+                    senderName = getFriendNameById(msg.fromid) || `用户${msg.fromid}`;
+                }
+
+                // 创建消息元素
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${messageClass}`;
+                messageDiv.dataset.messageId = `${msg.fromid}-${msg.time}-${msg.message.substring(0, 10)}`;
+                messageDiv.innerHTML = `
+                    <div class="message-info">
+                        <div class="sender">${senderName}</div>
+                        <div class="time">${timeStr}</div>
+                    </div>
+                    <div class="content">${escapeHtml(msg.message)}</div>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+
+                // 更新最后消息时间
+                lastMessageTime = msg.time;
+            });
+
+            // 如果有新消息，滚动到底部
+            if (hasNewMessages) {
+                scrollToBottom();
+
+                // 如果当前没有选中好友，或者消息不是来自当前选中的好友，显示新消息提示
+                showNewMessageNotification(messages);
+            }
+        }
+
+        /**
+         * 根据用户ID获取好友名称
+         */
+        function getFriendNameById(userId) {
+            const friendElements = document.querySelectorAll('.user[data-friend-id]');
+            for (let element of friendElements) {
+                if (parseInt(element.dataset.friendId) === userId) {
+                    return element.querySelector('.user-name').textContent;
+                }
+            }
+            return null;
+        }
+
+        /**
+         * 显示新消息通知
+         */
+        function showNewMessageNotification(messages) {
+            // 这里可以添加更复杂的通知逻辑
+            // 比如浏览器通知、声音提示等
+            console.log(`收到 ${messages.length} 条新消息`);
+        }
+
+        /**
+         * HTML转义，防止XSS攻击
+         */
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        /**
+         * 初始化文本框自动调整高度
+         */
+        function initTextareaAutoResize() {
+            const messageInput = document.getElementById('message-input');
+
+            messageInput.addEventListener('input', function () {
+                this.style.height = 'auto';
+                const newHeight = Math.min(this.scrollHeight, 120);
+                this.style.height = newHeight + 'px';
+            });
+
+            messageInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+        }
+
+        /**
+         * 滚动到消息底部
+         */
+        function scrollToBottom() {
+            const chatMessages = document.getElementById('chat-messages');
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 10);
+        }
+
+        /**
+         * 校验登录状态
+         */
+        async function checkLoginStatus() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlId = urlParams.get('id');
+            if (!urlId) {
+                alert('未检测到用户ID，请重新登录');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const userInfoStr = localStorage.getItem('userInfo');
+            if (!userInfoStr) {
+                alert('未登录，请先登录');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            currentUser = JSON.parse(userInfoStr);
+            const parsedUrlId = parseInt(urlId, 10);
+
+            if (currentUser.id !== parsedUrlId) {
+                alert('用户信息不一致，请重新登录');
+                localStorage.removeItem('userInfo');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('username-display').textContent = currentUser.name;
+            document.getElementById('current-user-name').textContent = `${currentUser.name}（我）`;
+        }
+
+        /**
+         * 初始化好友列表
+         */
+        function initFriendList() {
+
+            // // 每5秒检查一次所有好友的未读消息
+            // setInterval(checkAllFriendsMessages, 5000);
+            //渲染好友在线状态 以及点击好友聊天框接收消息
+            //getFriendList获取好友列表->renderFriendList渲染好友列表->checkNewMessages接收消息
+            getFriendList();
+            setInterval(getFriendList, 3000);
+            //渲染未读消息红点
+            checkAllFriendsMessages();
+            setInterval(checkAllFriendsMessages, 3000);
+        }
+
+        /**
+         * 获取好友列表（后端接口）
+         */
+        function getFriendList() {
+            if (!currentUser) return;
+            fetch('http://localhost:8000/api/getfriends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentUser.id })
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP错误：${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    renderFriendList(data.data);
+                })
+                .catch(error => {
+                    console.error('获取好友失败:', error);
+                    const friendContainer = document.getElementById('friend-list-container');
+                    friendContainer.innerHTML = `<div class="loading error">加载失败：${error.message}</div>`;
+                });
+        }
+
+        /**
+         * 渲染好友列表
+         */
+        function renderFriendList(friends) {
+            const friendContainer = document.getElementById('friend-list-container');
+            const friendsTitle = document.getElementById('friends-title');
+
+
+            if (friends.length === 0) {
+                friendsTitle.textContent = '好友列表 (0)';
+                friendContainer.innerHTML = `<div class="loading">暂无好友</div>`;
+                return;
+            }
+            // 记录当前选中的好友ID，以便重新渲染后恢复选中状态
+            let selectedFriendId = currentSelectedFriend ? currentSelectedFriend.id : null;
+            friendContainer.innerHTML = '';
+            // 清空容器
+            friendsTitle.textContent = `好友列表 (${friends.length})`;
+
+            friends.forEach(friend => {
+                if (currentUser && friend.id === currentUser.id) return;
+                //如果当前有选中的好友 并且选中的好友和当前遍历到的是一个
+                // 并且之前的状态是离线 并且现在的状态是在线，那么轮询未读消息
+                //因为后面的click在不点击的时候 不会触发 所以有可能
+                //当前用户点击了好友 此时好友离线->好友上线,但是用户没有再一次点击好友，
+                //所以需要在这里设置轮询 每1秒执行一次
+                if (currentSelectedFriend && currentSelectedFriend.id === friend.id &&
+                    currentSelectedFriend.online === false && friend.online) {
+                    // messagePollingInterval = setInterval(() => {
+                    //     checkNewMessages();
+                    // }, 1000);
+                    setInterval(checkNewMessages(), 2000);
+                    console.log(`好友状态改变，轮询 ${currentSelectedFriend.name} 的消息（在线状态）`);
+                }
+
+                const friendItem = document.createElement('div');
+                friendItem.className = 'user';
+                friendItem.dataset.friendId = friend.id;
+                // 如果这个好友之前被选中了，重新应用选中状态
+                if (selectedFriendId === friend.id) {
+                    friendItem.classList.add('selected');
+                }
+                const statusDiv = document.createElement('div');
+                statusDiv.className = `user-status ${friend.online ? 'online' : 'offline'}`;
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'user-name';
+                nameDiv.textContent = friend.name || '未知用户';
+
+                friendItem.appendChild(statusDiv);
+                friendItem.appendChild(nameDiv);
+
+                friendItem.addEventListener('click', () => {
+                    currentSelectedFriend = friend;
+                    updateInputState();
+                    document.querySelectorAll('.user').forEach(item => item.classList.remove('selected'));
+                    friendItem.classList.add('selected');
+
+                    const messageInput = document.getElementById('message-input');
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+
+                    //如果有点击事件 那么渲染新消息 并且清除红点
+                    clearUnreadCount(currentSelectedFriend.id);
+                    // 根据好友在线状态决定轮询策略
+                    if (currentSelectedFriend.online) {
+                        // 好友在线 - 持续轮询
+                        // messagePollingInterval = setInterval(() => {
+                        //     checkNewMessages();
+                        // }, 1000);
+                        setInterval(checkNewMessages(), 2000);
+                        console.log(`开始轮询 ${currentSelectedFriend.name} 的消息（在线状态）`);
+                    } else {
+                        // 好友离线 - 只请求一次
+                        checkNewMessages();
+                        console.log(`好友 ${currentSelectedFriend.name} 离线，只获取一次消息`);
+                    }
+
+                    // 切换好友时加载该好友的聊天记录
+                    //loadChatHistory();
+                });
+
+                friendContainer.appendChild(friendItem);
+            });
+        }
+
+        /**
+         * 加载聊天记录（可选功能）
+         */
+        function loadChatHistory() {
+            const chatMessages = document.getElementById('chat-messages');
+            chatMessages.innerHTML = `
+                <div class="message received">
+                    <div class="message-info">
+                        <div class="sender">${currentSelectedFriend.name}</div>
+                        <div class="time">${formatTime(new Date())}</div>
+                    </div>
+                    <div class="content">开始与 ${currentSelectedFriend.name} 的对话</div>
+                </div>
+            `;
+        }
+
+        /**
+         * 更新输入区域状态
+         */
+        function updateInputState() {
+            const messageInput = document.getElementById('message-input');
+            const sendBtn = document.getElementById('send-btn');
+
+            if (currentSelectedFriend || currentSelectedGroup) {
+                messageInput.disabled = false;
+                const targetName = currentSelectedFriend ? currentSelectedFriend.name : currentSelectedGroup.name;
+                messageInput.placeholder = `发送消息给 ${targetName}...`;
+                sendBtn.disabled = false;
+                messageInput.focus();
+            } else {
+                messageInput.disabled = true;
+                messageInput.placeholder = '请选择好友或群组发送消息';
+                sendBtn.disabled = true;
+            }
+        }
+
+        /**
+         * 初始化消息发送功能
+         */
+        function initMessageSend() {
+            const sendBtn = document.getElementById('send-btn');
+            sendBtn.addEventListener('click', sendMessage);
+        }
+
+        /**
+         * 发送消息
+         */
+        async function sendMessage() {
+            // 在函数开头添加这个判断
+            if (currentSelectedGroup) {
+                await sendGroupMessage();
+                return;
+            }
+            const messageInput = document.getElementById('message-input');
+            const content = messageInput.value.trim();
+
+            if (!content) return;
+
+            if (!currentSelectedFriend) {
+                alert('请先选中一个好友发送消息');
+                return;
+            }
+
+            const message = {
+                toid: currentSelectedFriend.id, // 修正字段名
+                message: content,
+                fromid: currentUser.id,
+                time: formatDateTime(new Date()), // 使用MySQL格式
+                msgid: 6 // 一对一聊天消息处理
+            };
+
+            try {
+                // 先在界面上显示发送的消息
+                const chatMessages = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message sent';
+                messageDiv.dataset.messageId = `${message.fromid}-${message.time}-${message.message.substring(0, 10)}`;
+                messageDiv.innerHTML = `
+                    <div class="message-info">
+                        <div class="sender">我 → ${currentSelectedFriend.name}</div>
+                        <div class="time">${formatTime(new Date())}</div>
+                    </div>
+                    <div class="content">${escapeHtml(message.message)}</div>
+                `;
+
+                chatMessages.appendChild(messageDiv);
+
+                // 清空输入框并重置高度
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+
+                // 滚动到底部
+                scrollToBottom();
+
+                // 聚焦输入框
+                messageInput.focus();
+
+                // 发送到服务器
+                const response = await fetch('http://localhost:8000/api/onechat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(message)
+                });
+                console.log('发送消息返回的：', response.ok);
+                if (!response.ok) {
+                    throw new Error('消息发送失败，请重试');
+                }
+
+
+            } catch (error) {
+                console.error('发送消息失败:', error);
+                alert(`发送失败：${error.message}`);
+
+                // 发送失败时可以选择移除刚刚添加的消息
+                // 或者添加重试机制
+            }
+        }
+
+        /**
+         * 退出登录
+         */
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                stopMessagePolling(); // 停止消息轮询
+
+                fetch('http://localhost:8000/api/logout', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id: currentUser.id, msgid: 3 })
+                })
+                    .then(response => {
+                        if (!response.ok) throw new Error(`HTTP错误：${response.status}`);
+                        return response.json();
+                    })
+                    .then(data => {
+                        localStorage.removeItem('userInfo');
+                        alert('退出成功');
+                        window.location.href = 'login.html';
+                    })
+                    .catch(error => {
+                        console.error('退出失败:', error);
+                        alert(`退出失败：${error.message}`);
+                    });
+            }
+        }
+
+        /**
+         * 返回登录页
+         */
+        function goLogin() {
+            stopMessagePolling(); // 停止消息轮询
+            window.location.href = 'login.html';
+        }
+        /**
+        * 显示创建群组模态框
+        */
+        function showCreateGroupModal() {
+            const modal = document.getElementById('createGroupModal');
+            modal.classList.add('show');
+
+            // 清空表单
+            document.getElementById('groupName').value = '';
+            document.getElementById('groupDescription').value = '';
+
+            // 加载好友列表用于选择
+            loadFriendsForSelection();
+
+            // 聚焦到群组名称输入框
+            setTimeout(() => {
+                document.getElementById('groupName').focus();
+            }, 100);
+        }
+
+        /**
+         * 隐藏创建群组模态框
+         */
+        function hideCreateGroupModal() {
+            const modal = document.getElementById('createGroupModal');
+            modal.classList.remove('show');
+        }
+
+        /**
+         * 加载好友列表用于群组成员选择
+         */
+        function loadFriendsForSelection() {
+            if (!currentUser) return;
+
+            fetch('http://localhost:8000/api/getfriends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: currentUser.id })
+            })
+                .then(response => response.json())
+                .then(data => {
+                    renderFriendSelection(data.data);
+                })
+                .catch(error => {
+                    console.error('加载好友列表失败:', error);
+                });
+        }
+
+        /**
+         * 渲染好友选择列表
+         */
+        function renderFriendSelection(friends) {
+            const selectionContainer = document.getElementById('friendSelection');
+
+            if (!friends || friends.length === 0) {
+                selectionContainer.innerHTML = '<div style="text-align: center; color: #64748b; padding: 20px;">暂无好友可选择</div>';
+                return;
+            }
+
+            selectionContainer.innerHTML = '';
+
+            friends.forEach(friend => {
+                if (friend.id === currentUser.id) return; // 排除自己
+
+                const friendItem = document.createElement('div');
+                friendItem.className = 'friend-checkbox-item';
+                friendItem.dataset.friendId = friend.id;
+
+                // 生成头像颜色（基于用户ID）
+                const avatarColors = ['#4a6cfa', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+                const avatarColor = avatarColors[friend.id % avatarColors.length];
+
+                friendItem.innerHTML = `
+            <input type="checkbox" class="friend-checkbox" id="friend-${friend.id}" value="${friend.id}">
+            <div class="friend-avatar" style="background-color: ${avatarColor};">
+                ${friend.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="friend-info">
+                <span class="friend-name">${friend.name}</span>
+                <span class="friend-status-text">${friend.online ? '在线' : '离线'}</span>
+            </div>
+        `;
+
+                // 点击整个区域切换选中状态
+                friendItem.addEventListener('click', (e) => {
+                    if (e.target.type !== 'checkbox') {
+                        const checkbox = friendItem.querySelector('.friend-checkbox');
+                        checkbox.checked = !checkbox.checked;
+                    }
+
+                    const checkbox = friendItem.querySelector('.friend-checkbox');
+                    if (checkbox.checked) {
+                        friendItem.classList.add('selected');
+                    } else {
+                        friendItem.classList.remove('selected');
+                    }
+                });
+
+                selectionContainer.appendChild(friendItem);
+            });
+        }
+
+        /**
+         * 创建群组
+         */
+        async function createGroup() {
+            const groupName = document.getElementById('groupName').value.trim();
+            const groupDescription = document.getElementById('groupDescription').value.trim();
+            const createGroupBtn = document.getElementById('createGroupBtn');
+
+            if (!groupName) {
+                alert('请输入群组名称');
+                return;
+            }
+
+            // 获取选中的好友ID
+            const selectedFriends = [];
+            document.querySelectorAll('.friend-checkbox:checked').forEach(checkbox => {
+                selectedFriends.push(parseInt(checkbox.value));
+            });
+
+            if (selectedFriends.length === 0) {
+                alert('请至少选择一个好友');
+                return;
+            }
+
+            // 防止重复提交
+            createGroupBtn.disabled = true;
+            createGroupBtn.textContent = '创建中...';
+
+            try {
+                const requestData = {
+                    creatorId: currentUser.id,
+                    groupName: groupName,
+                    groupDescription: groupDescription,
+                    memberIds: selectedFriends, // 包含选中的好友ID
+                    msgid: 8 // 创建群组的消息ID（需要后端定义）
+                };
+
+                console.log('创建群组请求：', requestData);
+
+                const response = await fetch('http://localhost:8000/api/creategroup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestData)
+                });
+
+                if (response.ok) {
+                    console.log('群组创建成功');
+                    alert(`群组"${groupName}"创建成功！`);
+                    // 刷新群组列表以更新群组ID
+                    getGroupList();
+                    hideCreateGroupModal();
+
+                } else {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+
+            } catch (error) {
+                console.error('创建群组失败：', error);
+                alert(`创建群组失败：${error.message}`);
+            } finally {
+                // 恢复按钮状态
+                createGroupBtn.disabled = false;
+                createGroupBtn.textContent = '创建群组';
+            }
+        }
+        /**
+        * 初始化创建群组模态框
+        */
+        function initCreateGroupModal() {
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    hideCreateGroupModal();
+                }
+            });
+
+            // 点击模态框外部关闭
+            document.getElementById('createGroupModal').addEventListener('click', function (e) {
+                if (e.target === this) {
+                    hideCreateGroupModal();
+                }
+            });
+
+            // 表单提交事件
+            document.getElementById('createGroupForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                createGroup();
+            });
+        }
+        // 页面卸载时停止轮询
+        window.addEventListener('beforeunload', () => {
+            stopMessagePolling();
+        });
+
+        // // 页面获得焦点时重新开始轮询，失去焦点时可以降低频率
+        // window.addEventListener('focus', () => {
+        //     if (!messagePollingInterval) {
+        //         startMessagePolling();
+        //     }
+        // });
+
+        window.addEventListener('blur', () => {
+            // 可以选择降低轮询频率而不是完全停止
+            // 这里保持原有频率
+        });
+
+        /**
+ * 切换标签
+ */
+        function switchTab(tabName) {
+            // 更新按钮状态
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.tab-button[onclick="switchTab('${tabName}')"]`).classList.add('active');
+
+            // 更新内容显示
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+
+            currentActiveTab = tabName;
+
+            // 切换到群组时加载群组列表
+            if (tabName === 'groups') {
+                getGroupList();
+            }
+        }
+
+        /**
+         * 获取群组列表
+         */
+        function getGroupList() {
+            if (!currentUser) return;
+            fetch('http://localhost:8000/api/getgroup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userid: currentUser.id, msgid: 13 }) // 假设msgid 13是获取群组列表
+            })
+                .then(response => {
+                    if (!response.ok) throw new Error(`HTTP错误：${response.status}`);
+                    return response.json();
+                })
+                .then(data => {
+                    console.log("开始获取群组")
+                    renderGroupList(data.data);
+                })
+                .catch(error => {
+                    console.error('获取群组失败:', error);
+                    const groupContainer = document.getElementById('group-list-container');
+                    groupContainer.innerHTML = `<div class="loading error">加载失败：${error.message}</div>`;
+                });
+        }
+
+        /**
+         * 渲染群组列表
+         */
+        function renderGroupList(groups) {
+            // 添加这行来更新群组ID列表
+            currentUserGroupIds = groups.map(group => group.id);
+            const groupContainer = document.getElementById('group-list-container');
+            const groupsTitle = document.getElementById('groups-title');
+
+            if (!groups || groups.length === 0) {
+                groupsTitle.textContent = '群组列表 (0)';
+                groupContainer.innerHTML = `<div class="loading">暂无群组</div>`;
+                return;
+            }
+
+            // 记录当前选中的群组ID
+            let selectedGroupId = currentSelectedGroup ? currentSelectedGroup.id : null;
+
+            groupContainer.innerHTML = '';
+            groupsTitle.textContent = `群组列表 (${groups.length})`;
+
+            groups.forEach(group => {
+                const groupItem = document.createElement('div');
+                groupItem.className = 'group';
+                groupItem.dataset.groupId = group.id;
+
+                // 如果这个群组之前被选中了，重新应用选中状态
+                if (selectedGroupId === group.id) {
+                    groupItem.classList.add('selected');
+                }
+
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'group-avatar';
+                avatarDiv.textContent = '群';
+
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'group-info';
+
+                const nameDiv = document.createElement('div');
+                nameDiv.className = 'group-name';
+                nameDiv.textContent = group.name || '未知群组';
+
+                const membersDiv = document.createElement('div');
+                membersDiv.className = 'group-members';
+                membersDiv.textContent = `${group.memberCount || 0}人`;
+
+                infoDiv.appendChild(nameDiv);
+                infoDiv.appendChild(membersDiv);
+
+                groupItem.appendChild(avatarDiv);
+                groupItem.appendChild(infoDiv);
+
+                groupItem.addEventListener('click', () => {
+
+                    // 清除好友选中状态
+                    document.querySelectorAll('.user').forEach(item => item.classList.remove('selected'));
+                    currentSelectedFriend = null;
+
+                    // 设置群组选中状态
+                    currentSelectedGroup = group;
+                    document.querySelectorAll('.group').forEach(item => item.classList.remove('selected'));
+                    groupItem.classList.add('selected');
+
+                    updateInputState();
+
+                    const messageInput = document.getElementById('message-input');
+                    messageInput.value = '';
+                    messageInput.style.height = 'auto';
+
+                    // 清除群组未读消息红点
+                    clearGroupUnreadCount(currentSelectedGroup.id);
+
+                    // 开始轮询群组消息
+                    //startGroupMessagePolling();
+                    setInterval(checkNewGroupMessages(), 3000);
+                    console.log(`开始轮询群组 ${currentSelectedGroup.name} 的消息`);
+                });
+
+                groupContainer.appendChild(groupItem);
+            });
+        }
+
+        /**
+         * 开始群组消息轮询
+         */
+        function startGroupMessagePolling() {
+            // 先停止现有的轮询
+            stopMessagePolling();
+
+            if (!currentSelectedGroup) return;
+
+            // 立即检查一次消息
+            checkNewGroupMessages();
+
+            // 持续轮询群组消息
+            messagePollingInterval = setInterval(() => {
+                checkNewGroupMessages();
+            }, 3000);
+            console.log(`开始轮询群组 ${currentSelectedGroup.name} 的消息`);
+        }
+
+        /**
+         * 检查群组新消息
+         */
+        async function checkNewGroupMessages() {
+            if (!currentUser || !currentSelectedGroup) return;
+            try {
+                const response = await fetch('http://localhost:8000/api/getgroupmessage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        groupid: currentSelectedGroup.id,
+                        userid: currentUser.id,
+                        msgid: 15 // 假设msgid 15是获取群组消息
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误：${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.data && data.data.length > 0) {
+                    renderNewGroupMessages(data.data);
+                }
+            } catch (error) {
+                console.error('获取群组消息失败:', error);
+            }
+        }
+
+        /**
+         * 渲染群组新消息
+         */
+        function renderNewGroupMessages(messages) {
+            const chatMessages = document.getElementById('chat-messages');
+            let hasNewMessages = false;
+
+            messages.forEach(msg => {
+                hasNewMessages = true;
+
+                // 确定消息是发送还是接收
+                const isSent = msg.fromid === currentUser.id;
+                const messageClass = isSent ? 'sent' : 'received';
+
+                // 格式化时间
+                const messageTime = new Date(msg.time);
+                const timeStr = formatTime(messageTime);
+
+                // 获取发送者名称
+                let senderName = '';
+                if (isSent) {
+                    senderName = '我';
+                } else {
+                    senderName = msg.senderName || `用户${msg.fromid}`;
+                }
+
+                // 创建消息元素
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${messageClass}`;
+                messageDiv.dataset.messageId = `group-${msg.fromid}-${msg.time}-${msg.message.substring(0, 10)}`;
+                messageDiv.innerHTML = `
+            <div class="message-info">
+                <div class="sender">${senderName}</div>
+                <div class="time">${timeStr}</div>
+            </div>
+            <div class="content">${escapeHtml(msg.message)}</div>
+        `;
+
+                chatMessages.appendChild(messageDiv);
+                lastMessageTime = msg.time;
+            });
+
+            // 如果有新消息，滚动到底部
+            if (hasNewMessages) {
+                scrollToBottom();
+                showNewMessageNotification(messages);
+            }
+        }
+
+        /**
+         * 检查所有群组的未读消息
+         */
+        async function checkAllGroupsMessages() {
+            if (!currentUser) return;
+            try {
+                const response = await fetch('http://localhost:8000/api/getgroupmessagestatus', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        userid: currentUser.id,
+                        groupids: currentUserGroupIds, // 用户参与的所有群组的id
+                        msgid: 14 // 假设msgid 14是获取所有群组消息状态
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误：${response.status}`);
+                }
+                const data = await response.json();
+                console.log('获取群组消息状态成功:', data);
+
+                if (data.data && Array.isArray(data.data)) {
+                    updateGroupUnreadCounts(data.data);
+                }
+            } catch (error) {
+                console.error('获取群组消息状态失败:', error);
+            }
+        }
+
+        /**
+         * 更新群组未读消息数量
+         */
+        function updateGroupUnreadCounts(messages) {
+            const newUnreadCounts = new Map();
+
+            messages.forEach(msg => {
+                // 只统计别人在群组中发的消息
+                if (msg.fromid !== currentUser.id) {
+                    const groupId = msg.groupid;
+                    const count = newUnreadCounts.get(groupId) || 0;
+                    newUnreadCounts.set(groupId, count + 1);
+                }
+            });
+
+            groupUnreadMessages = newUnreadCounts;
+            updateGroupListUnreadIndicators();
+        }
+
+        /**
+         * 更新群组列表的未读消息指示器
+         */
+        function updateGroupListUnreadIndicators() {
+            const groupElements = document.querySelectorAll('.group[data-group-id]');
+
+            groupElements.forEach(element => {
+                const groupId = parseInt(element.dataset.groupId);
+                const unreadCount = groupUnreadMessages.get(groupId) || 0;
+
+                // 移除现有的未读指示器
+                const existingIndicator = element.querySelector('.unread-indicator');
+                if (existingIndicator) {
+                    existingIndicator.remove();
+                }
+
+                // 如果有未读消息，添加红点
+                if (unreadCount > 0) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'unread-indicator';
+                    indicator.textContent = unreadCount > 99 ? '99+' : unreadCount.toString();
+                    element.appendChild(indicator);
+                }
+            });
+        }
+
+        /**
+         * 清除指定群组的未读消息计数
+         */
+        function clearGroupUnreadCount(groupId) {
+            groupUnreadMessages.delete(groupId);
+            updateGroupListUnreadIndicators();
+        }
+
+        /**
+         * 发送群组消息
+         */
+        async function sendGroupMessage() {
+            const messageInput = document.getElementById('message-input');
+            const content = messageInput.value.trim();
+
+            if (!content) return;
+
+            if (!currentSelectedGroup) {
+                alert('请先选中一个群组发送消息');
+                return;
+            }
+
+            const message = {
+                groupid: currentSelectedGroup.id,
+                message: content,
+                fromid: currentUser.id,
+                time: formatDateTime(new Date()),
+                msgid: 16 // 假设msgid 16是发送群组消息
+            };
+
+            try {
+                // 先在界面上显示发送的消息
+                const chatMessages = document.getElementById('chat-messages');
+                const messageDiv = document.createElement('div');
+                messageDiv.className = 'message sent';
+                messageDiv.dataset.messageId = `group-${message.fromid}-${message.time}-${message.message.substring(0, 10)}`;
+                messageDiv.innerHTML = `
+            <div class="message-info">
+                <div class="sender">我</div>
+                <div class="time">${formatTime(new Date())}</div>
+            </div>
+            <div class="content">${escapeHtml(message.message)}</div>
+        `;
+
+                chatMessages.appendChild(messageDiv);
+
+                // 清空输入框并重置高度
+                messageInput.value = '';
+                messageInput.style.height = 'auto';
+
+                // 滚动到底部
+                scrollToBottom();
+
+                // 聚焦输入框
+                messageInput.focus();
+
+                // 发送到服务器
+                const response = await fetch('http://localhost:8000/api/sendgroupmessage', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(message)
+                });
+
+                if (!response.ok) {
+                    throw new Error('群组消息发送失败，请重试');
+                }
+
+            } catch (error) {
+                console.error('发送群组消息失败:', error);
+                alert(`发送失败：${error.message}`);
+            }
+        }
+    </script>
+</body>
+
+</html>

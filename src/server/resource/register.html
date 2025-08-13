@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天室注册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .register-header {
+            background: #4a6cfa;
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .register-header h1 {
+            font-size: 1.8rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .register-header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-3px);
+        }
+
+        .register-form {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #334155;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-group label span {
+            color: #ef4444;
+            margin-left: 4px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 40px;
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px 15px 14px 50px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: #4a6cfa;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .password-strength {
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .strength-meter {
+            height: 100%;
+            width: 0;
+            background: #ef4444;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+
+        .terms {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .terms input {
+            margin-top: 5px;
+            margin-right: 12px;
+        }
+
+        .terms label {
+            color: #64748b;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .terms label a {
+            color: #4a6cfa;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .terms label a:hover {
+            text-decoration: underline;
+        }
+
+        .terms-error {
+            position: absolute;
+            bottom: -22px;
+            left: 32px;
+            color: #ef4444;
+            font-size: 0.85rem;
+            display: none;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 14px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn.register {
+            background: #4a6cfa;
+            color: white;
+        }
+
+        .btn.register:hover {
+            background: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn.login {
+            background: transparent;
+            color: #4a6cfa;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn.login:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .login-link a {
+            color: #4a6cfa;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 5px;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 500px) {
+            .register-container {
+                max-width: 100%;
+            }
+
+            .register-form {
+                padding: 25px 20px;
+            }
+
+            .register-header {
+                padding: 20px 15px;
+            }
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20%,
+            60% {
+                transform: translateX(-8px);
+            }
+
+            40%,
+            80% {
+                transform: translateX(8px);
+            }
+        }
+
+        .pulse {
+            animation: pulse 1s ease-in-out;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                background-color: white;
+            }
+
+            50% {
+                background-color: #ffeded;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <button class="back-btn" onclick="goLogin()">←</button>
+            <h1>创建新账号</h1>
+            <p>加入我们的聊天社区</p>
+        </div>
+
+        <div class="register-form">
+            <div class="success-message" id="successMessage">
+                ✓ 注册成功！正在返回登录页面...
+            </div>
+
+            <div class="input-group">
+                <label for="username">账号 <span>*</span></label>
+                <div class="input-icon">👤</div>
+                <input type="text" id="username" placeholder="设置您的账号">
+            </div>
+
+            <div class="input-group">
+                <label for="email">邮箱 <span>*</span></label>
+                <div class="input-icon">✉️</div>
+                <input type="email" id="email" placeholder="输入您的邮箱">
+            </div>
+
+            <div class="input-group">
+                <label for="password">密码 <span>*</span></label>
+                <div class="input-icon">🔒</div>
+                <input type="password" id="password" placeholder="至少8位字符">
+                <div class="password-strength">
+                    <div class="strength-meter" id="strengthMeter"></div>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="confirmPassword">确认密码 <span>*</span></label>
+                <div class="input-icon">🔐</div>
+                <input type="password" id="confirmPassword" placeholder="再次输入密码">
+            </div>
+
+            <div class="terms" id="termsContainer">
+                <input type="checkbox" id="terms">
+                <label for="terms">
+                    我已阅读并同意 <a href="#" onclick="showPrivacyModal()">服务条款</a> 和 <a href="#"
+                        onclick="showPrivacyModal()">隐私政策</a>。我了解我的个人信息将按照隐私政策进行处理。
+                </label>
+                <div class="terms-error" id="termsError">
+                    <div>⚠️ 请阅读并同意隐私协议</div>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn register" onclick="register()">
+                    <span>注册账号</span>
+                </button>
+                <button class="btn login" onclick="goLogin()">
+                    <span>返回登录</span>
+                </button>
+            </div>
+
+            <div class="login-link">
+                已有账号? <a href="#" onclick="goLogin()">立即登录</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 隐私协议模态框 -->
+    <div id="privacyModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center;">
+        <div
+            style="background: white; border-radius: 15px; width: 90%; max-width: 700px; max-height: 90vh; overflow-y: auto; padding: 30px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #1e40af; font-size: 1.8rem;">隐私协议与服务条款</h2>
+                <button onclick="closePrivacyModal()"
+                    style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">&times;</button>
+            </div>
+
+            <div style="line-height: 1.8;">
+                <h3 style="margin-top: 20px; color: #1e40af;">1. 信息收集</h3>
+                <p>我们收集您注册时提供的信息，包括但不限于用户名、邮箱地址和密码。这些信息仅用于提供和改进我们的服务。</p>
+
+                <h3 style="margin-top: 20px; color: #1e40af;">2. 信息使用</h3>
+                <p>您的个人信息将被用于：</p>
+                <ul style="margin-left: 30px; margin-top: 10px;">
+                    <li>创建和管理您的账户</li>
+                    <li>提供客户支持</li>
+                    <li>发送服务相关通知</li>
+                    <li>改进我们的产品和服务</li>
+                </ul>
+
+                <h3 style="margin-top: 20px; color: #1e40af;">3. 信息安全</h3>
+                <p>我们采取合理的安全措施保护您的个人信息，包括使用加密技术存储密码和限制员工访问权限。</p>
+
+                <h3 style="margin-top: 20px; color: #1e40af;">4. 信息共享</h3>
+                <p>我们不会出售或出租您的个人信息给第三方。在以下情况下，我们可能会分享您的信息：</p>
+                <ul style="margin-left: 30px; margin-top: 10px;">
+                    <li>法律要求或响应法律程序时</li>
+                    <li>保护用户安全或防止欺诈时</li>
+                    <li>在业务合并、收购或出售资产时</li>
+                </ul>
+
+                <h3 style="margin-top: 20px; color: #1e40af;">5. 用户权利</h3>
+                <p>您有权：</p>
+                <ul style="margin-left: 30px; margin-top: 10px;">
+                    <li>访问我们持有的关于您的个人信息</li>
+                    <li>要求更正不准确的信息</li>
+                    <li>要求删除您的个人数据</li>
+                    <li>随时撤回同意</li>
+                </ul>
+
+                <h3 style="margin-top: 20px; color: #1e40af;">6. 服务使用条款</h3>
+                <p>您同意在使用本服务时不：</p>
+                <ul style="margin-left: 30px; margin-top: 10px;">
+                    <li>发布非法、骚扰、诽谤、淫秽或其他不当内容</li>
+                    <li>侵犯他人知识产权</li>
+                    <li>传播病毒或恶意软件</li>
+                    <li>从事任何干扰服务正常运行的活动</li>
+                </ul>
+
+                <p style="margin-top: 30px;">最后更新日期：2023年10月15日</p>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button onclick="acceptTerms()"
+                    style="background: #4a6cfa; color: white; border: none; border-radius: 8px; padding: 12px 30px; font-size: 1.1rem; cursor: pointer; transition: background 0.3s;">
+                    同意并继续
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 密码强度检测
+        const passwordInput = document.getElementById('password');
+        const strengthMeter = document.getElementById('strengthMeter');
+
+        passwordInput.addEventListener('input', function () {
+            const password = passwordInput.value;
+            let strength = 0;
+
+            if (password.length > 7) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password)) strength += 25;
+            if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+
+            strengthMeter.style.width = strength + '%';
+
+            // 更新颜色
+            if (strength < 30) {
+                strengthMeter.style.backgroundColor = '#ef4444';
+            } else if (strength < 70) {
+                strengthMeter.style.backgroundColor = '#f59e0b';
+            } else {
+                strengthMeter.style.backgroundColor = '#10b981';
+            }
+        });
+
+        // 返回登录页面
+        function goLogin() {
+            window.location.href = 'login.html';
+        }
+
+        // 显示隐私协议模态框
+        function showPrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'flex';
+        }
+
+        // 关闭隐私协议模态框
+        function closePrivacyModal() {
+            document.getElementById('privacyModal').style.display = 'none';
+        }
+
+        // 同意隐私协议
+        function acceptTerms() {
+            document.getElementById('terms').checked = true;
+            closePrivacyModal();
+            hideTermsError();
+        }
+
+        // 注册功能
+        async function register() {
+            // 1. 获取表单值（去空格）
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const termsAccepted = document.getElementById('terms').checked;
+            const msgid = 4; // 后端约定的注册消息ID（根据需求保留/删除）
+
+            // 2. 初始化验证状态
+            let isValid = true;
+            // hideError('username'); // 先隐藏所有旧错误
+            // hideError('email');
+            // hideError('password');
+            // hideError('confirmPassword');
+            // hideTermsError();
+
+            // 3. 前端验证（顺序：账号→邮箱→密码→确认密码→条款）
+            // 3.1 验证账号（非空+长度≥3）
+            if (!username) {
+                showError('username', '请输入账号');
+                isValid = false;
+            } else if (username.length < 3) {
+                showError('username', '账号至少3位');
+                isValid = false;
+            }
+
+            // 3.2 验证邮箱（非空+格式正确）
+            if (!email) {
+                showError('email', '请输入邮箱');
+                isValid = false;
+            } else if (!isValidEmail(email)) {
+                showError('email', '邮箱格式不正确');
+                isValid = false;
+            }
+
+            // 3.3 验证密码（非空+长度≥8）
+            if (!password) {
+                showError('password', '请输入密码');
+                isValid = false;
+            } else if (password.length < 8) {
+                showError('password', '密码至少8位');
+                isValid = false;
+            }
+
+            // 3.4 验证确认密码（非空+与密码一致）
+            if (!confirmPassword) {
+                showError('confirmPassword', '请确认密码');
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError('confirmPassword', '两次密码不一致');
+                isValid = false;
+            }
+
+            // 3.5 验证条款（必须同意）
+            if (!termsAccepted) {
+                showTermsError();
+                isValid = false;
+            }
+
+            // 4. 前端验证不通过，终止流程
+            if (!isValid) {
+                return;
+            }
+
+            try {
+                // 5. 发送注册请求（后端API接口，需替换为真实地址）
+                const response = await fetch('http://localhost:8000/register.html', { // 正确接口：如/api/register（而非register.html）
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json' // 声明请求体为JSON格式
+                    },
+                    body: JSON.stringify({
+                        name: username, // 映射到数据库的`name`字段（关键：前端`username`对应后端`name`）
+                        password: password,
+                        msgid:msgid
+                    })
+                });
+
+                // 6. 处理响应（后端需返回标准JSON格式，如{ "code": 0, "message": "成功", "token": "xxx" }）
+                if (!response.ok) {
+                    // 6.1 解析错误信息（支持JSON/文本格式）
+                    let errorMsg = '注册失败，请重试';
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = errorData.message || errorMsg; // 优先使用后端返回的message
+                    } catch (e) {
+                        errorMsg = await response.text() || errorMsg; // 解析失败，用文本信息
+                    }
+                    throw new Error(errorMsg);
+                }
+
+                // 6.2 解析成功响应（假设后端返回token）
+                const data = await response.json();
+                // 7. 保存token（若后端返回）
+                if (data.token) {
+                    localStorage.setItem('authToken', data.token); // 存储到本地缓存
+                }
+                alert('注册成功，账号id为：'+data.id+'请牢记,点击确定后2秒后自动返回登录页面'); // 弹窗显示账号id
+                //console.log('注册成功，账号id为：', data.id,"请牢记。");
+                // 显示成功消息
+                //document.getElementById('successMessage').style.display = 'block';
+
+                // 3秒后返回登录页面
+                setTimeout(() => {
+                    window.location.href = 'login.html';
+                }, 2000);
+
+            } catch (error) {
+                // 9. 处理异常（网络错误/后端错误）
+                console.error('注册错误:', error);
+                alert(error.message || '网络请求异常，请检查连接');
+            }
+        }
+
+
+        // 显示隐私协议错误提示
+        function showTermsError() {
+            const termsError = document.getElementById('termsError');
+            const termsContainer = document.getElementById('termsContainer');
+
+            termsError.style.display = 'block';
+            termsContainer.classList.add('pulse');
+
+            // 添加抖动效果
+            termsContainer.classList.add('shake');
+            setTimeout(() => {
+                termsContainer.classList.remove('shake');
+            }, 500);
+        }
+
+        // 隐藏隐私协议错误提示
+        function hideTermsError() {
+            document.getElementById('termsError').style.display = 'none';
+            document.getElementById('termsContainer').classList.remove('pulse');
+        }
+
+        // 显示错误提示
+        function showError(fieldId, message) {
+            const input = document.getElementById(fieldId);
+            const label = input.previousElementSibling;
+
+            // 添加动画效果
+            input.classList.add('shake');
+            setTimeout(() => {
+                input.classList.remove('shake');
+            }, 500);
+
+            // 添加红色边框
+            input.style.borderColor = '#ef4444';
+            input.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.2)';
+
+            // 显示错误提示
+            if (!label.querySelector('.error-text')) {
+                const errorText = document.createElement('div');
+                errorText.className = 'error-text';
+                errorText.style.color = '#ef4444';
+                errorText.style.marginTop = '5px';
+                errorText.style.fontSize = '0.85rem';
+                errorText.textContent = message;
+                input.parentNode.insertBefore(errorText, input.nextSibling);
+            }
+        }
+
+        // 邮箱验证
+        function isValidEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+    </script>
+</body>
+
+</html>

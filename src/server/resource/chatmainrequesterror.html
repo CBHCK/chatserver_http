@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>错误提示</title>
+    <style>
+        /* 1. 页面基础样式（与现有login/register/chatmain页面一致） */
+        body {
+            font-family: '微软雅黑', 'Arial', sans-serif;
+            background-color: #f0f2f5; /* 浅灰背景（与现有页面一致） */
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* 全屏居中 */
+        }
+
+        /* 2. 容器样式（与现有页面的登录/注册容器一致） */
+        .error-container {
+            max-width: 400px; /* 最大宽度（与现有页面一致） */
+            width: 90%; /* 响应式宽度 */
+            padding: 30px;
+            background-color: #fff; /* 白色背景（与现有页面一致） */
+            border-radius: 10px; /* 圆角（与现有页面一致） */
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1); /* 柔和阴影（与现有页面一致） */
+            text-align: center; /* 文本居中（与现有页面一致） */
+        }
+
+        /* 3. 错误提示文本样式（与现有页面的错误提示一致，如登录失败的红色文字） */
+        .error-message {
+            font-size: 16px;
+            color: #dc3545; /* 红色（与现有页面一致） */
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        /* 4. 按钮样式（与现有页面的登录/注册按钮一致） */
+        .back-btn {
+            display: block;
+            width: 100%;
+            padding: 12px 0;
+            background-color: #007bff; /* 蓝色（与现有页面一致） */
+            color: #fff; /* 白色文字（与现有页面一致） */
+            border: none;
+            border-radius: 5px; /* 圆角（与现有页面一致） */
+            font-size: 16px;
+            cursor: pointer;
+            text-decoration: none; /* 去除链接下划线 */
+            transition: background-color 0.3s ease; /* 过渡效果（与现有页面一致） */
+        }
+
+        /* 5. 按钮 hover 效果（与现有页面一致） */
+        .back-btn:hover {
+            background-color: #0056b3; /* 蓝色加深（与现有页面一致） */
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <p class="error-message">请从login登录界面进入聊天主页面！</p>
+        <a class="back-btn" href="login.html">点击返回登录页</a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+20250807 05:48:47.554081Z 58182 INFO  a onMessage - httpserver.cpp:59
+20250807 05:48:47.554119Z 58182 INFO  running onRequest - httpserver.cpp:71
+20250807 05:48:47.554123Z 58182 INFO  respose will close?0 - httpserver.cpp:82
+20250807 05:48:47.554128Z 58182 INFO  post:/api/getmessagestatus - util.cpp:248
+{"toid":3,"msgid":11}
+20250807 05:48:47.556454Z 58179 INFO  TcpServer::newConnection [dummy] - new connection [dummy-0.0.0.0:8000#16] from 127.0.0.1:51146 - TcpServer.cc:80
+20250807 05:48:47.556502Z 58183 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:47.556517Z 58183 INFO  a onMessage - httpserver.cpp:59
+20250807 05:48:47.556530Z 58183 INFO  running onRequest - httpserver.cpp:71
+20250807 05:48:47.556532Z 58183 INFO  respose will close?0 - httpserver.cpp:82
+20250807 05:48:47.558317Z 58182 INFO  connect mysql success! - db.cpp:34
+20250807 05:48:47.560043Z 58182 INFO  根据toid查询出：{"data":[]} - chatservice.cpp:323
+20250807 05:48:47.560631Z 58182 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:47.560683Z 58179 INFO  TcpServer::removeConnectionInLoop [dummy] - connection dummy-0.0.0.0:8000#15 - TcpServer.cc:109
+20250807 05:48:50.559920Z 58183 INFO  a onMessage - httpserver.cpp:59
+20250807 05:48:50.559961Z 58183 INFO  context parseRequest wrong - httpserver.cpp:64
+20250807 05:48:50.566808Z 58183 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:50.566891Z 58179 INFO  TcpServer::removeConnectionInLoop [dummy] - connection dummy-0.0.0.0:8000#16 - TcpServer.cc:109
+20250807 05:48:50.581273Z 58179 INFO  TcpServer::newConnection [dummy] - new connection [dummy-0.0.0.0:8000#17] from 127.0.0.1:51150 - TcpServer.cc:80
+20250807 05:48:50.581403Z 58180 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:50.581626Z 58180 INFO  a onMessage - httpserver.cpp:59
+20250807 05:48:50.581656Z 58180 INFO  running onRequest - httpserver.cpp:71
+20250807 05:48:50.581661Z 58180 INFO  respose will close?0 - httpserver.cpp:82
+20250807 05:48:50.581667Z 58180 INFO  post:/api/getmessagestatus - util.cpp:248
+{"toid":3,"msgid":11}
+20250807 05:48:50.585508Z 58179 INFO  TcpServer::newConnection [dummy] - new connection [dummy-0.0.0.0:8000#18] from 127.0.0.1:51166 - TcpServer.cc:80
+20250807 05:48:50.585556Z 58181 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:50.585581Z 58181 INFO  a onMessage - httpserver.cpp:59
+20250807 05:48:50.585597Z 58181 INFO  running onRequest - httpserver.cpp:71
+20250807 05:48:50.585599Z 58181 INFO  respose will close?0 - httpserver.cpp:82
+20250807 05:48:50.586128Z 58180 INFO  connect mysql success! - db.cpp:34
+20250807 05:48:50.588521Z 58180 INFO  根据toid查询出：{"data":[]} - chatservice.cpp:323
+20250807 05:48:50.590301Z 58180 INFO  a onConnection - httpserver.cpp:38
+20250807 05:48:50.592403Z 58179 INFO  TcpServer::removeConnectionInLoop [dummy] - connection dummy-0.0.0.0:8000#17 - TcpServer.cc:109
+^C20250807 05:48:51.080450Z 58179 INFO  ctrl+c强制下线 - main.cpp:18
+20250807 05:48:51.084910Z 58179 INFO  connect mysql success! - db.cpp:34
